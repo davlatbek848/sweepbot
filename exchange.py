@@ -12,8 +12,12 @@ from dataclasses import dataclass
 
 from strategy import Candle
 
-BASE_URL = "https://demo-fapi.binance.com"
-PROXY_URL = "http://zkirtwjn:uqmjs3un0tsz@64.137.10.153:5803"
+BASE_URL = "https://binance.com"
+EU_PROXY_LIST_URL = (
+    "https://proxyscrape.com"
+    "?request=display_proxies&proxy_format=protocolipport&format=text"
+    "&country=de,fr,gb,pl,fi&protocol=http&timeout=3000"
+)
 log = logging.getLogger("exchange")
 
 
@@ -37,20 +41,49 @@ class Filters:
 
 
 class BinanceDemo:
-    def __init__(self, symbol, key=None, secret=None, recv_window=5000, proxy_url=PROXY_URL):
+    def __init__(self, symbol, key=None, secret=None, recv_window=5000, proxy_url=None):
         self.symbol, self.key, self.secret, self.recv = symbol, key, secret, recv_window
+        self.opener = None
         if proxy_url:
-            handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
-            self.opener = urllib.request.build_opener(handler)
+            self._set_proxy(proxy_url)
         else:
-            self.opener = urllib.request.build_opener()
+            self._find_working_eu_proxy()
         self.offset = 0
         self.sync_time()
+
+    def _set_proxy(self, proxy_url):
+        handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+        self.opener = urllib.request.build_opener(handler)
+
+    def _find_working_eu_proxy(self):
+        log.info("Yevropa davlatlaridan ishlaydigan proksi qidirilmoqda...")
+        # Tizim proksisini chetlab o'tib ro'yxatni olish
+        direct_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        req = urllib.request.Request(EU_PROXY_LIST_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with direct_opener.open(req, timeout=10) as r:
+            proxies = [line.strip() for line in r.read().decode().splitlines() if line.strip()]
+
+        for proxy in proxies:
+            try:
+                handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+                test_opener = urllib.request.build_opener(handler)
+                test_req = urllib.request.Request(
+                    BASE_URL + "/fapi/v1/time",
+                    headers={"User-Agent": "sweepbot"}
+                )
+                with test_opener.open(test_req, timeout=4) as res:
+                    if res.status == 200:
+                        self.opener = test_opener
+                        log.info("Ishlaydigan Yevropa proksisi ulandi: %s", proxy)
+                        return
+            except Exception:
+                continue
+        raise ExchangeError("PROXY", "Ishlaydigan Yevropa proksisi topilmadi. Qayta urinib ko'ring.")
 
     def _request(self, method, path, params=None, signed=False):
         params = {k: v for k, v in (params or {}).items() if v is not None}
         headers = {"User-Agent": "sweepbot"}
-        attempts = 3 if method == "GET" else 1          # faqat o'qish takrorlanadi
+        attempts = 3 if method == "GET" else 1
         for attempt in range(attempts):
             p = dict(params)
             if signed:
@@ -72,7 +105,7 @@ class BinanceDemo:
                 except ValueError:
                     code, msg = e.code, e.reason
                 log.error("API xato %s %s -> HTTP %s, %s %s", method, path, e.code, code, msg)
-                if code == -1021:                       # vaqt farqi
+                if code == -1021:
                     self.sync_time()
                     if attempt + 1 < attempts:
                         continue
@@ -86,7 +119,11 @@ class BinanceDemo:
             except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:
                 log.error("tarmoq xatosi %s %s: %s", method, path, e)
                 if attempt + 1 < attempts:
-                    time.sleep(1)
+                    # Proksi o'lib qolgan bo'lsa, yangi Yevropa proksisini topish
+                    try:
+                        self._find_working_eu_proxy()
+                    except Exception:
+                        time.sleep(1)
                     continue
                 raise (ExchangeError if method == "GET" else UnknownStatus)("NET", str(e))
 
