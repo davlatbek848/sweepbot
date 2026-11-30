@@ -34,6 +34,25 @@ from strategy import M5, SweepDetector, passes_filters
 log = logging.getLogger("bot")
 
 
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+def start_health_server():
+    port = int(os.environ.get("PORT", 10000))
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"OK")
+        def log_message(self, format, *args):
+            pass
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+threading.Thread(target=start_health_server, daemon=True).start()
+
+
+
 class TelegramBridge:
     """Qo'shimcha kutubxonasiz (urllib + daemon thread) Telegram xabar va buyruqlar ko'prigi."""
 

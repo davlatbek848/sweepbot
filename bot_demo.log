@@ -1,0 +1,2 @@
+2026-11-30 14:01:50,754 ERROR exchange: API xato GET /fapi/v3/positionRisk -> HTTP 401, -2015 Invalid API-key, IP, or permissions for action
+2026-11-30 14:04:14,183 ERROR exchange: API xato GET /fapi/v3/positionRisk -> HTTP 401, -2015 Invalid API-key, IP, or permissions for action
