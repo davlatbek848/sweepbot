@@ -9,10 +9,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass
 
 from strategy import Candle
 
-BASE_URL = "https://curly-fog-6e14.dburxonov848.workers.dev"
+BASE_URL = "https://binance.com"
 log = logging.getLogger("exchange")
 
 
@@ -23,7 +24,7 @@ class ExchangeError(Exception):
 
 
 class UnknownStatus(ExchangeError):
-    """So'rov yuborilgan bo'lishi mumkin, natija noma'lum. Ko'r-ko'rona takrorlanmaydi."""
+    """server javobi 200 emas, lekin xato kodi yo'q. Bu Binance API xatolarini qayta ishlashdagi muammo bo'lishi mumkin."""
 
 
 @dataclass(frozen=True)
