@@ -1,9 +1,11 @@
 """Birja qatlami: Binance USDⓈ-M DEMO (REST, faqat standart kutubxona) va Paper simulyator.
 Mainnet ataylab qo'shilmagan."""
+import concurrent.futures
 import hashlib
 import hmac
 import json
 import logging
+import random
 import time
 import urllib.error
 import urllib.parse
@@ -13,8 +15,8 @@ from dataclasses import dataclass
 from strategy import Candle
 
 BASE_URL = "https://binance.com"
-PROXIFLY_COUNTRIES = ("FR", "DE", "GB", "PL", "FI")
-PROXIFLY_URL = "https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/countries/{cc}/data.txt"
+EU_COUNTRIES = ("DE", "FR", "GB", "PL", "FI", "SE", "CH", "ES", "IT", "AT", "CZ", "RO", "NO", "DK", "BE")
+PROXIFLY_URL = "https://jsdelivr.net{cc}/data.txt"
 log = logging.getLogger("exchange")
 
 
@@ -52,43 +54,49 @@ class BinanceDemo:
         handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
         self.opener = urllib.request.build_opener(handler)
 
+    def _test_single_proxy(self, proxy):
+        handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+        opener = urllib.request.build_opener(handler)
+        req = urllib.request.Request(BASE_URL + "/fapi/v1/time", headers={"User-Agent": "sweepbot"})
+        with opener.open(req, timeout=3) as res:
+            if res.status == 200:
+                return proxy, opener
+        raise ValueError("Bad status")
+
     def _find_working_eu_proxy(self):
-        log.info("Proxifly (FR, DE, GB, PL, FI) ro'yxatidan ishlaydigan proksi qidirilmoqda...")
+        log.info("Yevropa proksilari parallel tekshirilmoqda...")
         direct_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         candidates = []
 
-        for cc in PROXIFLY_COUNTRIES:
-            try:
-                req = urllib.request.Request(
-                    PROXIFLY_URL.format(cc=cc),
-                    headers={"User-Agent": "Mozilla/5.0"}
-                )
-                with direct_opener.open(req, timeout=8) as r:
-                    for line in r.read().decode().splitlines():
-                        line = line.strip()
-                        # urllib faqat http:// proksilarni qo'llab-quvvatlaydi
-                        if line.startswith("http://"):
-                            candidates.append(line)
-            except Exception as e:
-                log.warning("Proxifly %s ro'yxatini olishda xato: %s", cc, e)
+        def fetch_country(cc):
+            req = urllib.request.Request(PROXIFLY_URL.format(cc=cc), headers={"User-Agent": "Mozilla/5.0"})
+            with direct_opener.open(req, timeout=5) as r:
+                return [l.strip() for l in r.read().decode().splitlines() if l.strip().startswith("http://")]
 
-        for proxy in candidates:
-            try:
-                handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
-                test_opener = urllib.request.build_opener(handler)
-                test_req = urllib.request.Request(
-                    BASE_URL + "/fapi/v1/time",
-                    headers={"User-Agent": "sweepbot"}
-                )
-                with test_opener.open(test_req, timeout=4) as res:
-                    if res.status == 200:
-                        self.opener = test_opener
-                        log.info("Ishlaydigan Yevropa proksisi ulandi: %s", proxy)
-                        return
-            except Exception:
-                continue
+        with concurrent.futures.ThreadPoolExecutor(max_workers=15) as pool:
+            for res in pool.map(lambda c: fetch_country(c) if c else [], EU_COUNTRIES):
+                candidates.extend(res)
 
-        raise ExchangeError("PROXY", "Proxifly ro'yxatidan ://binance.com ga ulanadigan proksi topilmadi.")
+        random.shuffle(candidates)
+        log.info("Jami %d ta Yevropa HTTP proksi topildi, tezkor ulanish tekshirilmoqda...", len(candidates))
+
+        executor = concurrent.futures.ThreadPoolExecutor(max_workers=50)
+        futures = {executor.submit(self._test_single_proxy, p): p for p in candidates}
+        try:
+            for future in concurrent.futures.as_completed(futures, timeout=20):
+                try:
+                    proxy, opener = future.result()
+                    self.opener = opener
+                    log.info("Ishlaydigan Yevropa proksisi ulandi: %s", proxy)
+                    return
+                except Exception:
+                    continue
+        except concurrent.futures.TimeoutError:
+            pass
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+
+        raise ExchangeError("PROXY", "20 soniya ichida ://binance.com ga ulanadigan proksi topilmadi.")
 
     def _request(self, method, path, params=None, signed=False):
         params = {k: v for k, v in (params or {}).items() if v is not None}
