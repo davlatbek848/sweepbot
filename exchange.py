@@ -67,7 +67,7 @@ class BinanceDemo:
             url = BASE_URL + path + ("?" + query if query else "")
             try:
                 req = urllib.request.Request(url, method=method, headers=headers)
-                with urllib.request.urlopen(req, timeout=10) as r:
+                with self.opener.open(req, timeout=10) as r:
                     return json.loads(r.read())
             except urllib.error.HTTPError as e:
                 try:
