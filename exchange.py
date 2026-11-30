@@ -1,11 +1,9 @@
 """Birja qatlami: Binance USDⓈ-M DEMO (REST, faqat standart kutubxona) va Paper simulyator.
 Mainnet ataylab qo'shilmagan."""
-import concurrent.futures
 import hashlib
 import hmac
 import json
 import logging
-import random
 import time
 import urllib.error
 import urllib.parse
@@ -14,9 +12,7 @@ from dataclasses import dataclass
 
 from strategy import Candle
 
-BASE_URL = "https://binance.com"
-EU_COUNTRIES = ("DE", "FR", "GB", "PL", "FI", "SE", "CH", "ES", "IT", "AT", "CZ", "RO", "NO", "DK", "BE")
-PROXIFLY_URL = "https://jsdelivr.net{cc}/data.txt"
+BASE_URL = "https://demo-fapi.binance.com"
 log = logging.getLogger("exchange")
 
 
@@ -40,68 +36,15 @@ class Filters:
 
 
 class BinanceDemo:
-    def __init__(self, symbol, key=None, secret=None, recv_window=5000, proxy_url=None):
+    def __init__(self, symbol, key=None, secret=None, recv_window=5000):
         self.symbol, self.key, self.secret, self.recv = symbol, key, secret, recv_window
-        self.opener = None
-        if proxy_url:
-            self._set_proxy(proxy_url)
-        else:
-            self._find_working_eu_proxy()
         self.offset = 0
         self.sync_time()
-
-    def _set_proxy(self, proxy_url):
-        handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
-        self.opener = urllib.request.build_opener(handler)
-
-    def _test_single_proxy(self, proxy):
-        handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
-        opener = urllib.request.build_opener(handler)
-        req = urllib.request.Request(BASE_URL + "/fapi/v1/time", headers={"User-Agent": "sweepbot"})
-        with opener.open(req, timeout=3) as res:
-            if res.status == 200:
-                return proxy, opener
-        raise ValueError("Bad status")
-
-    def _find_working_eu_proxy(self):
-        log.info("Yevropa proksilari parallel tekshirilmoqda...")
-        direct_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        candidates = []
-
-        def fetch_country(cc):
-            req = urllib.request.Request(PROXIFLY_URL.format(cc=cc), headers={"User-Agent": "Mozilla/5.0"})
-            with direct_opener.open(req, timeout=5) as r:
-                return [l.strip() for l in r.read().decode().splitlines() if l.strip().startswith("http://")]
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=15) as pool:
-            for res in pool.map(lambda c: fetch_country(c) if c else [], EU_COUNTRIES):
-                candidates.extend(res)
-
-        random.shuffle(candidates)
-        log.info("Jami %d ta Yevropa HTTP proksi topildi, tezkor ulanish tekshirilmoqda...", len(candidates))
-
-        executor = concurrent.futures.ThreadPoolExecutor(max_workers=50)
-        futures = {executor.submit(self._test_single_proxy, p): p for p in candidates}
-        try:
-            for future in concurrent.futures.as_completed(futures, timeout=20):
-                try:
-                    proxy, opener = future.result()
-                    self.opener = opener
-                    log.info("Ishlaydigan Yevropa proksisi ulandi: %s", proxy)
-                    return
-                except Exception:
-                    continue
-        except concurrent.futures.TimeoutError:
-            pass
-        finally:
-            executor.shutdown(wait=False, cancel_futures=True)
-
-        raise ExchangeError("PROXY", "20 soniya ichida ://binance.com ga ulanadigan proksi topilmadi.")
 
     def _request(self, method, path, params=None, signed=False):
         params = {k: v for k, v in (params or {}).items() if v is not None}
         headers = {"User-Agent": "sweepbot"}
-        attempts = 3 if method == "GET" else 1
+        attempts = 3 if method == "GET" else 1          # faqat o'qish takrorlanadi
         for attempt in range(attempts):
             p = dict(params)
             if signed:
@@ -113,17 +56,16 @@ class BinanceDemo:
             url = BASE_URL + path + ("?" + query if query else "")
             try:
                 req = urllib.request.Request(url, method=method, headers=headers)
-                with self.opener.open(req, timeout=10) as r:
+                with urllib.request.urlopen(req, timeout=10) as r:
                     return json.loads(r.read())
-
             except urllib.error.HTTPError as e:
                 try:
                     body = json.loads(e.read())
-                    code, msg = body.get("code", e.code), body.get("msg", e.reason)
+                    code, msg = body.get("code", e.code), body.get("msg", "")
                 except ValueError:
                     code, msg = e.code, e.reason
                 log.error("API xato %s %s -> HTTP %s, %s %s", method, path, e.code, code, msg)
-                if code == -1021:
+                if code == -1021:                       # vaqt farqi
                     self.sync_time()
                     if attempt + 1 < attempts:
                         continue
@@ -137,10 +79,7 @@ class BinanceDemo:
             except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:
                 log.error("tarmoq xatosi %s %s: %s", method, path, e)
                 if attempt + 1 < attempts:
-                    try:
-                        self._find_working_eu_proxy()
-                    except Exception:
-                        time.sleep(1)
+                    time.sleep(1)
                     continue
                 raise (ExchangeError if method == "GET" else UnknownStatus)("NET", str(e))
 
@@ -221,6 +160,7 @@ class BinanceDemo:
         rows = self._signed("GET", "/fapi/v1/userTrades", symbol=self.symbol, startTime=since_ms, limit=1000)
         return [dict(id=r["id"], side=r["side"], qty=float(r["qty"]), price=float(r["price"]), pnl=float(r["realizedPnl"]),
                      fee=float(r["commission"]), fee_asset=r["commissionAsset"]) for r in rows]
+
 
 class PaperExchange:
     """Order yubormaydi. Narx manbasi (`market_data`) dan oladi, bajarilishni taqlid qiladi.
