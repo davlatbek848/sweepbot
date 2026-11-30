@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from strategy import Candle
 
 BASE_URL = "https://demo-fapi.binance.com"
+PROXY_URL = "http://zkirtwjn:uqmjs3un0tsz@64.137.10.153:5803"
 log = logging.getLogger("exchange")
 
 
@@ -36,8 +37,13 @@ class Filters:
 
 
 class BinanceDemo:
-    def __init__(self, symbol, key=None, secret=None, recv_window=5000):
+    def __init__(self, symbol, key=None, secret=None, recv_window=5000, proxy_url=PROXY_URL):
         self.symbol, self.key, self.secret, self.recv = symbol, key, secret, recv_window
+        if proxy_url:
+            handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+            self.opener = urllib.request.build_opener(handler)
+        else:
+            self.opener = urllib.request.build_opener()
         self.offset = 0
         self.sync_time()
 
@@ -56,13 +62,13 @@ class BinanceDemo:
             url = BASE_URL + path + ("?" + query if query else "")
             try:
                 req = urllib.request.Request(url, method=method, headers=headers)
-                with urllib.request.urlopen(req, timeout=10) as r:
+                with self.opener.open(req, timeout=10) as r:
                     return json.loads(r.read())
 
             except urllib.error.HTTPError as e:
                 try:
                     body = json.loads(e.read())
-
+                    code, msg = body.get("code", e.code), body.get("msg", e.reason)
                 except ValueError:
                     code, msg = e.code, e.reason
                 log.error("API xato %s %s -> HTTP %s, %s %s", method, path, e.code, code, msg)
@@ -161,7 +167,6 @@ class BinanceDemo:
         rows = self._signed("GET", "/fapi/v1/userTrades", symbol=self.symbol, startTime=since_ms, limit=1000)
         return [dict(id=r["id"], side=r["side"], qty=float(r["qty"]), price=float(r["price"]), pnl=float(r["realizedPnl"]),
                      fee=float(r["commission"]), fee_asset=r["commissionAsset"]) for r in rows]
-
 
 class PaperExchange:
     """Order yubormaydi. Narx manbasi (`market_data`) dan oladi, bajarilishni taqlid qiladi.
