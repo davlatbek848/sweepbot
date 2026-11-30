@@ -13,11 +13,8 @@ from dataclasses import dataclass
 from strategy import Candle
 
 BASE_URL = "https://binance.com"
-EU_PROXY_LIST_URL = (
-    "https://proxyscrape.com"
-    "?request=display_proxies&proxy_format=protocolipport&format=text"
-    "&country=de,fr,gb,pl,fi&protocol=http&timeout=3000"
-)
+PROXIFLY_COUNTRIES = ("FR", "DE", "GB", "PL", "FI")
+PROXIFLY_URL = "https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/countries/{cc}/data.txt"
 log = logging.getLogger("exchange")
 
 
@@ -56,14 +53,26 @@ class BinanceDemo:
         self.opener = urllib.request.build_opener(handler)
 
     def _find_working_eu_proxy(self):
-        log.info("Yevropa davlatlaridan ishlaydigan proksi qidirilmoqda...")
-        # Tizim proksisini chetlab o'tib ro'yxatni olish
+        log.info("Proxifly (FR, DE, GB, PL, FI) ro'yxatidan ishlaydigan proksi qidirilmoqda...")
         direct_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        req = urllib.request.Request(EU_PROXY_LIST_URL, headers={"User-Agent": "Mozilla/5.0"})
-        with direct_opener.open(req, timeout=10) as r:
-            proxies = [line.strip() for line in r.read().decode().splitlines() if line.strip()]
+        candidates = []
 
-        for proxy in proxies:
+        for cc in PROXIFLY_COUNTRIES:
+            try:
+                req = urllib.request.Request(
+                    PROXIFLY_URL.format(cc=cc),
+                    headers={"User-Agent": "Mozilla/5.0"}
+                )
+                with direct_opener.open(req, timeout=8) as r:
+                    for line in r.read().decode().splitlines():
+                        line = line.strip()
+                        # urllib faqat http:// proksilarni qo'llab-quvvatlaydi
+                        if line.startswith("http://"):
+                            candidates.append(line)
+            except Exception as e:
+                log.warning("Proxifly %s ro'yxatini olishda xato: %s", cc, e)
+
+        for proxy in candidates:
             try:
                 handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
                 test_opener = urllib.request.build_opener(handler)
@@ -78,7 +87,8 @@ class BinanceDemo:
                         return
             except Exception:
                 continue
-        raise ExchangeError("PROXY", "Ishlaydigan Yevropa proksisi topilmadi. Qayta urinib ko'ring.")
+
+        raise ExchangeError("PROXY", "Proxifly ro'yxatidan ://binance.com ga ulanadigan proksi topilmadi.")
 
     def _request(self, method, path, params=None, signed=False):
         params = {k: v for k, v in (params or {}).items() if v is not None}
@@ -119,7 +129,6 @@ class BinanceDemo:
             except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:
                 log.error("tarmoq xatosi %s %s: %s", method, path, e)
                 if attempt + 1 < attempts:
-                    # Proksi o'lib qolgan bo'lsa, yangi Yevropa proksisini topish
                     try:
                         self._find_working_eu_proxy()
                     except Exception:
