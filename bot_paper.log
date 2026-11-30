@@ -1,0 +1,12 @@
+2026-11-30 13:01:41,872 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-11-30 13:01:54,000 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-11-30 13:02:06,137 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-11-30 13:06:47,322 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-11-30 13:06:48,498 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-11-30 13:06:49,656 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-11-30 13:14:26,942 INFO bot: tayyor | notional $1000 (50x) | SL 0.40% TP 0.50% trigger 0.25% BE 0.10% | 10 daq | filtr Filters(tick=0.1, step=0.0001, min_qty=0.0001, max_qty=120.0, min_notional=50.0)
+2026-11-30 13:14:26,942 INFO bot: zona: (60412.1, 59657.1)
+2026-11-30 13:15:01,661 INFO bot: sham 2026-11-30 08:10:00 O=59766.7 H=59796.3 L=59602.7 C=59602.7 | zona (60412.1, 59657.1)
+2026-11-30 13:20:01,485 INFO bot: sham 2026-11-30 08:15:00 O=59602.9 H=59613.8 L=59600.8 C=59600.8 | zona (60412.1, 59657.1)
+2026-11-30 13:25:05,122 INFO bot: sham 2026-11-30 08:20:00 O=59600.8 H=59614.4 L=59441.6 C=59441.6 | zona (60412.1, 59657.1)
+2026-11-30 13:29:20,912 WARNING bot: Ctrl+C
