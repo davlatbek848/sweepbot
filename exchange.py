@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from strategy import Candle
 
-BASE_URL = "https://demo-fapi.binance.com"
+BASE_URL = "https://curly-fog-6e14.dburxonov848.workers.dev"
 log = logging.getLogger("exchange")
 
 
@@ -38,6 +38,16 @@ class Filters:
 class BinanceDemo:
     def __init__(self, symbol, key=None, secret=None, recv_window=5000):
         self.symbol, self.key, self.secret, self.recv = symbol, key, secret, recv_window
+        proxy_url = (os.environ.get("PROXY_URL") or "").strip()
+        if proxy_url:
+            if not proxy_url.startswith("http") and proxy_url.count(":") == 3:
+                ip, port, user, pwd = proxy_url.split(":")
+                proxy_url = f"http://{user}:{pwd}@{ip}:{port}"
+            handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+            self.opener = urllib.request.build_opener(handler)
+            log.info("Proksi ulandi")
+        else:
+            self.opener = urllib.request.build_opener()
         self.offset = 0
         self.sync_time()
 
