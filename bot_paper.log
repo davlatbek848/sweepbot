@@ -18,3 +18,118 @@
 2026-11-30 13:50:09,838 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
 2026-11-30 13:50:21,966 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
 2026-11-30 13:50:34,100 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:11:00,480 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:11:12,614 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:17:31,735 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:17:44,786 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:17:57,827 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:21:34,925 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:21:47,950 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:22:00,985 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:29:12,909 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:29:25,945 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:29:39,001 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:32:32,893 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:32:45,944 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:35:18,735 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:35:31,765 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:35:44,801 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:38:03,580 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-12-04 15:38:04,708 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-12-04 15:38:05,839 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-12-04 15:39:55,581 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-12-04 15:39:56,699 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-12-04 15:39:57,814 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error Tunnel connection failed: 403 Forbidden>
+2026-12-04 15:41:35,095 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:41:47,331 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:41:59,554 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:43:47,140 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [WinError 10054] Удаленный хост принудительно разорвал существующее подключение>
+2026-12-04 15:43:48,286 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [WinError 10054] Удаленный хост принудительно разорвал существующее подключение>
+2026-12-04 15:43:49,436 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [WinError 10054] Удаленный хост принудительно разорвал существующее подключение>
+2026-12-04 15:45:44,663 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'demo-fapi.binance.com'. (_ssl.c:1010)>
+2026-12-04 15:45:46,442 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'demo-fapi.binance.com'. (_ssl.c:1010)>
+2026-12-04 15:45:48,225 ERROR exchange: tarmoq xatosi GET /fapi/v1/time: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'demo-fapi.binance.com'. (_ssl.c:1010)>
+2026-12-04 15:49:16,152 INFO bot: tayyor | notional $1000 (50x) | SL 0.40% TP 0.50% trigger 0.25% BE 0.10% | 10 daq | filtr Filters(tick=0.1, step=0.0001, min_qty=0.0001, max_qty=120.0, min_notional=50.0)
+2026-12-04 15:49:16,152 INFO bot: zona: (52136.6, 50590.1)
+2026-12-04 15:50:00,874 INFO bot: sham 2026-12-04 10:45:00 O=51573.2 H=51585.3 L=51368.3 C=51472.2 | zona (52136.6, 50590.1)
+2026-12-04 15:55:11,161 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:55:24,202 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:55:37,235 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:55:37,235 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:55:50,268 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:56:03,292 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:56:16,321 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:56:16,321 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:56:29,369 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:56:42,402 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:56:55,458 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:56:55,458 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:57:08,496 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:57:21,531 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:57:34,562 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:57:34,562 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:57:47,598 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:58:00,637 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:58:13,672 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:58:13,672 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:58:26,706 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:58:39,741 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:58:52,782 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:58:52,782 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:59:05,827 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:59:18,865 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:59:31,909 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:59:31,909 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 15:59:44,960 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 15:59:57,983 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:00:10,225 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:00:10,225 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:00:22,459 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:00:34,692 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:00:46,913 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:00:46,913 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:00:59,138 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:01:11,369 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:01:23,600 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:01:23,600 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:01:35,809 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:01:48,033 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:02:00,269 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:02:00,270 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:02:12,499 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:02:24,727 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:02:36,955 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:02:36,955 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:02:49,175 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:03:01,411 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:03:13,644 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:03:13,644 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:03:25,867 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:03:38,092 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:03:50,320 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:03:50,320 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:04:02,529 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:04:14,765 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:04:26,983 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:04:26,983 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:04:39,214 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:04:51,449 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:05:03,665 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:05:03,665 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:05:15,897 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:05:28,129 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:05:40,360 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:05:40,361 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:05:52,582 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:06:04,817 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:06:17,040 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:06:17,040 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:06:29,264 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:06:41,493 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:06:53,729 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:06:53,729 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:07:05,963 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:07:18,210 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:07:30,447 ERROR exchange: tarmoq xatosi GET /fapi/v1/klines: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-12-04 16:07:30,447 ERROR bot: qadam xatosi: NET: <urlopen error [Errno 11001] getaddrinfo failed> (davom etamiz)
+2026-12-04 16:07:42,660 WARNING bot: Ctrl+C

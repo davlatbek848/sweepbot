@@ -11,6 +11,17 @@ Telegram buyruqlari (faqat TG_CHAT_ID uchun):
 
 To'xtatish: Ctrl+C yoki papkada STOP nomli fayl yaratish (ochiq pozitsiya yopiladi).
 Demo hisobida shu juftlikda faqat bot savdo qilsin: u barcha algo orderlarni bekor qiladi."""
+
+import os
+if os.path.exists(".env"):
+    for line in open(".env", encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip())
+
+
+
 import argparse
 import csv
 import json
