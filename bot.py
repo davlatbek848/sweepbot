@@ -158,27 +158,27 @@ class Bot:
         self.filters = self.ex.filters()
         amt, _ = self.ex.position()
         if amt or self.ex.has_open_orders():
-            raise RuntimeError(f"{self.cfg.symbol} da ochiq pozitsiya/order bor ({amt}). "
-                               "Qo'lda tekshirib yoping, keyin botni ishga tushiring.")
+            raise RuntimeError(f"Open position/orders found on {self.cfg.symbol} ({amt}). "
+                               "Check and close manually before starting the bot.")
         self.ex.setup(self.cfg.leverage)
-        for c in self.ex.closed_candles():          # tarix: faqat holatni tiklash, savdo yo'q
+        for c in self.ex.closed_candles():          # history: restore state only, no trading
             self.det.on_candle(c)
         self.next_candle_ms = (self.det.last_t or 0) + 2 * M5
         self.tg.start()
-        zone_txt = f"{self.det.zone[1]:.1f} - {self.det.zone[0]:.1f}" if self.det.zone else "shakllanmoqda"
-        log.info("tayyor | notional $%.0f (%sx) | SL %.2f%% TP %.2f%% trigger %.2f%% BE %.2f%% | %d daq | filtr %s",
+        zone_txt = f"{self.det.zone[1]:.1f} - {self.det.zone[0]:.1f}" if self.det.zone else "forming..."
+        log.info("ready | notional $%.0f (%sx) | SL %.2f%% TP %.2f%% trigger %.2f%% BE %.2f%% | %d min | filter %s",
                  self.cfg.notional, self.cfg.leverage, self.cfg.sl_pct, self.cfg.tp_pct,
                  self.cfg.be_trigger_pct, self.cfg.be_fee_pct, self.cfg.max_hold_min, self.filters)
-        log.info("zona: %s", self.det.zone)
+        log.info("zone: %s", self.det.zone)
         self._notify(
-            f"🟢 SweepBot ishga tushdi ({self.cfg.symbol})\n"
+            f"🟢 SweepBot started ({self.cfg.symbol})\n"
             f"Notional: ${self.cfg.notional:.0f} ({self.cfg.leverage}x) | Max hold: {self.cfg.max_hold_min} daq\n"
-            f"Joriy 4H zona: {zone_txt}\n"
-            f"Buyruqlar: /status /stop /resume /close"
+            f"Current 4H zone: {zone_txt}\n"
+            f"/status  /stop  /resume  /close"
         )
 
     def process_commands(self):
-        """Navbatdagi Telegram buyruqlarini asosiy savdo oqimida xavfsiz bajaradi."""
+        """Safely execute queued Telegram commands in the main trading loop."""
         while True:
             try:
                 cmd = self.cmd_queue.get_nowait()
@@ -187,32 +187,32 @@ class Bot:
 
             if cmd == "/stop":
                 self.halted = True
-                log.warning("Telegram buyrug'i: /stop -> yangi savdolar to'xtatildi")
-                self._notify("⏸ Bot pauzaga qo'yildi (/stop). Yangi signallarga kirilmaydi.\nDavom ettirish: /resume")
+                log.warning("Telegram command: /stop -> new trades paused")
+                self._notify("⏸ Bot paused (/stop). New signals will be ignored.\nResume: /resume")
 
             elif cmd == "/resume":
                 self.halted = False
-                log.info("Telegram buyrug'i: /resume -> savdolar qayta yoqildi")
-                self._notify("▶️ Bot qayta faollashtirildi (/resume).")
+                log.info("Telegram command: /resume -> trading resumed")
+                self._notify("▶️ Bot resumed (/resume).")
 
             elif cmd == "/close":
                 if not self.trade:
-                    self._notify("ℹ️ Hozir ochiq pozitsiya yo'q.")
+                    self._notify("ℹ️ No open position.")
                 else:
-                    log.warning("Telegram buyrug'i: /close -> pozitsiya qo'lda yopilmoqda")
-                    self._notify("⚠️ /close buyrug'i qabul qilindi. Pozitsiya yopilmoqda...")
+                    log.warning("Telegram command: /close -> closing position manually")
+                    self._notify("⚠️ /close command received. Closing position...")
                     self.close("MANUAL")
 
             elif cmd == "/status":
                 self._send_status()
 
     def _send_status(self):
-        state = "⏸ PAUZA (halted)" if self.halted else "🟢 FAOL"
-        zone_txt = f"{self.det.zone[1]:.1f} - {self.det.zone[0]:.1f}" if self.det.zone else "yo'q"
+        state = "⏸ PAUSED (halted)" if self.halted else "🟢 ACTIVE"
+        zone_txt = f"{self.det.zone[1]:.1f} - {self.det.zone[0]:.1f}" if self.det.zone else "none"
         lines = [
-            f"📊 {self.cfg.symbol} | Holat: {state}",
-            f"4H Zona: {zone_txt}",
-            f"Bugungi natija: ${self.day_net:+.2f} ({self.day_n}/{self.cfg.max_trades_per_day} savdo)",
+            f"📊 {self.cfg.symbol} | Status: {state}",
+            f"4H Zone: {zone_txt}",
+            f"Today's PnL: ${self.day_net:+.2f} ({self.day_n}/{self.cfg.max_trades_per_day} trades)",
         ]
         if self.trade:
             t = self.trade
@@ -221,17 +221,17 @@ class Bot:
                 upnl = t.d * (cur_px - t.entry) * t.qty
                 px_txt = f"{cur_px:.1f} (uPnL: ${upnl:+.2f})"
             except ExchangeError:
-                px_txt = "noma'lum"
+                px_txt = "unknown"
             rem_min = max(0, (t.deadline_ms - self.ex.now_ms()) // 60_000)
             stop_lbl = f"{t.be:.1f} (BE+fee)" if t.protected else f"{t.sl:.1f} (SL)"
             lines.extend([
-                f"📌 Ochiq pozitsiya: {t.side} {t.qty} @ {t.entry:.1f}",
-                f"Joriy narx: {px_txt}",
+                f"📌 Open position: {t.side} {t.qty} @ {t.entry:.1f}",
+                f"Current price: {px_txt}",
                 f"Stop: {stop_lbl} | TP: {t.tp:.1f}",
-                f"Qolgan vaqt: ~{rem_min} daq",
+                f"Time left: ~{rem_min} min",
             ])
         else:
-            lines.append("📌 Ochiq pozitsiya: yo'q")
+            lines.append("📌 Open position: none")
         self._notify("\n".join(lines))
 
     # --- asosiy qadam ---
@@ -254,59 +254,60 @@ class Bot:
 
     def on_signal(self, s):
         c, now = self.cfg, self.ex.now_ms()
-        log.info("SIGNAL %s @%.1f overshoot=%.2fR zona=%.2f%% 4H ichida %d daq", s.side, s.price,
+        log.info("SIGNAL %s @%.1f overshoot=%.2fR zone=%.2f%% %d min into 4H", s.side, s.price,
                  s.overshoot_r, s.zone_pct, s.mins_into_4h)
         day = datetime.fromtimestamp(now / 1000, timezone.utc).date()
         if day != self.day:
             self.day, self.day_net, self.day_n = day, 0.0, 0
         why = None
         if not passes_filters(s, c):
-            why = "filtr"
+            why = "filter"
         elif self.halted:
-            why = "bot to'xtatilgan"
+            why = "bot halted"
         elif self.trade:
-            why = "pozitsiya ochiq"
+            why = "position open"
         elif (now - s.time) / 1000 > c.max_signal_age_s:
-            why = "signal eskirgan"
+            why = "signal expired"
         elif self.day_net <= -c.max_daily_loss_usd or self.day_n >= c.max_trades_per_day:
-            why = "kunlik chegara"
+            why = "daily limit"
         if why:
-            log.info("kirilmadi: %s", why)
+            log.info("skipped: %s", why)
             return
         price = self.ex.price()
         if abs(price / s.price - 1) * 100 > c.max_entry_drift_pct:
-            log.info("kirilmadi: narx uzoqlashdi (%.1f)", price)
+            log.info("skipped: price drifted (%.1f)", price)
             return
         self.enter(s.side, price)
+
 
     def enter(self, side, price):
         f, c = self.filters, self.cfg
         qty = round_to(c.notional / price, f.step, math.floor)
         if qty < f.min_qty or qty > f.max_qty or qty * price < f.min_notional:
-            log.error("kirilmadi: qty=%s (%.2f$) birja chegarasiga mos emas %s", qty, qty * price, f)
+            log.error("skipped: qty=%s ($%.2f) outside exchange limits %s", qty, qty * price, f)
             return
         if self.ex.position()[0] or self.ex.has_open_orders():
-            log.error("kirilmadi: hisobda kutilmagan pozitsiya/order bor")
+            log.error("skipped: unexpected open position/orders on account")
             self.halted = True
-            self._notify("🚨 XATO: Hisobda kutilmagan ochiq pozitsiya/order bor. Bot to'xtatildi.")
+            self._notify("🚨 ERROR: Unexpected open position/orders found on account. Bot halted.")
             return
         t0 = self.ex.now_ms()
         try:
-            # oldingi bitim fill'lari yangi bitim hisobiga qo'shilmasin
+            # prevent previous trade fills from being counted in the new trade
             self.old_fills = {x["id"] for x in self.ex.fills(t0 - 60_000)}
         except ExchangeError as e:
-            log.error("kirilmadi: fill tarixi o'qilmadi (%s)", e)
+            log.error("skipped: failed to read fill history (%s)", e)
             return
         try:
             avg = self.ex.market(side, qty, False, self._cid("in"))
             amt, entry = self.ex.position()
             if not amt:
-                raise ExchangeError("FILL", "market orderdan keyin pozitsiya ko'rinmadi")
+                raise ExchangeError("FILL", "position not found after market order")
             self.trade = open_trade(side, abs(amt), avg or entry, t0, c, f.tick)
             t = self.trade
-            log.info("KIRISH %s qty=%s @%.1f ($%.2f) SL=%.1f TP=%.1f trigger=%.1f BE=%.1f", side, t.qty,
+            log.info("ENTRY %s qty=%s @%.1f ($%.2f) SL=%.1f TP=%.1f trigger=%.1f BE=%.1f", side, t.qty,
                      t.entry, t.qty * t.entry, t.sl, t.tp, t.trigger, t.be)
-            # avval stop, keyin TP: pozitsiya himoyasiz qolmasin
+            # place stop first, then TP: ensure position is never unprotected
             self.stop_id = self.ex.conditional("STOP_MARKET", t.exit_side, t.qty, t.sl, self._cid("sl"),
                                                c.stop_working_type)
             self.tp_id = self.ex.conditional("TAKE_PROFIT_MARKET", t.exit_side, t.qty, t.tp, self._cid("tp"),
@@ -314,25 +315,26 @@ class Bot:
             self.day_n += 1
             icon = "📈" if t.side == "BUY" else "📉"
             self._notify(
-                f"{icon} KIRISH {t.side} {self.cfg.symbol}\n"
-                f"Hajm: {t.qty} BTC (${t.qty * t.entry:.2f})\n"
-                f"Kirish: {t.entry:.1f}\n"
+                f"{icon} ENTRY {t.side} {self.cfg.symbol}\n"
+                f"Size: {t.qty} BTC (${t.qty * t.entry:.2f})\n"
+                f"Entry: {t.entry:.1f}\n"
                 f"SL: {t.sl:.1f} | TP: {t.tp:.1f}\n"
                 f"BE trigger: {t.trigger:.1f} -> BE: {t.be:.1f}"
             )
         except Exception as e:
-            log.critical("kirish/himoya muvaffaqiyatsiz: %s -> pozitsiya yopiladi", e)
+            log.critical("entry/protection failed: %s -> closing position", e)
             if not self.trade:
                 self.trade = open_trade(side, qty, price, t0, c, f.tick)
-            self.halted = True                          # sabab tekshirilmaguncha yangi savdo yo'q
-            self._notify(f"🚨 FAVQULODDA: Himoya orderi qo'yilmadi ({e}). Pozitsiya yopilmoqda!")
-            self.sleep(2)                               # noma'lum holatdagi order ko'rinishi uchun
+            self.halted = True                          # pause new trades until cause is checked
+            self._notify(f"🚨 EMERGENCY: Protection order failed ({e}). Closing position!")
+            self.sleep(2)                               # wait for unknown state order to appear
             self.close("EMERGENCY")
+
 
     def manage(self):
         t = self.trade
         amt, _ = self.ex.position()
-        if not amt:                                     # SL / BE / TP birjada bajarildi
+        if not amt:                                     # SL / BE / TP executed on exchange
             self.finish(None)
             return
         price = self.ex.price()
@@ -340,59 +342,59 @@ class Bot:
             self.close("TIME")
         elif t.should_protect(price):
             try:
-                # yangi stop qo'yilgandan KEYIN eskisi bekor qilinadi
+                # cancel old stop ONLY AFTER new stop is placed
                 new_id = self.ex.conditional("STOP_MARKET", t.exit_side, t.qty, t.be, self._cid("be"),
                                              self.cfg.stop_working_type)
             except ExchangeError as e:
-                if e.code == -2021:                     # narx allaqachon BE dan orqaga qaytgan
+                if e.code == -2021:                     # price already pulled back past BE
                     self.close("BE")
                 else:
-                    log.error("BE stop qo'yilmadi (%s); eski SL turibdi, qayta urinamiz", e)
+                    log.error("failed to place BE stop (%s); old SL remains active, will retry", e)
                 return
             old, self.stop_id, t.protected = self.stop_id, new_id, True
-            log.info("HIMOYA: narx %.1f >= trigger; stop %.1f -> BE+fee %.1f", price, t.sl, t.be)
-            self._notify(f"🛡 HIMOYA (BE+fee) yoqildi ({t.side})\nYangi stop: {t.be:.1f}")
+            log.info("PROTECTED: price %.1f >= trigger; stop %.1f -> BE+fee %.1f", price, t.sl, t.be)
+            self._notify(f"🛡 PROTECTION (BE+fee) activated ({t.side})\nNew stop: {t.be:.1f}")
             try:
                 self.ex.cancel(old)
             except ExchangeError as e:
-                log.warning("eski SL bekor qilinmadi (%s); yopilishda tozalanadi", e)
+                log.warning("failed to cancel old SL (%s); will clean up on close", e)
 
     def close(self, reason):
-        """Market + reduceOnly bilan yopish. Pozitsiya 0 bo'lmaguncha urinadi."""
+        """Close using Market + reduceOnly. Retries until position is 0."""
         sent = False
         for attempt in range(5):
             try:
                 amt, _ = self.ex.position()
                 if not amt:
-                    # biz order yubormagan bo'lsak, uni birja (SL/BE/TP) yopgan
+                    # if we didn't send an order, the exchange (SL/BE/TP) closed it
                     return self.finish(reason if sent or reason == "EMERGENCY" else None)
                 sent = True
                 self.ex.market("SELL" if amt > 0 else "BUY", abs(amt), True, self._cid("out"))
             except ExchangeError as e:
-                log.error("yopishda xato (%d-urinish): %s", attempt + 1, e)
+                log.error("close error (attempt %d): %s", attempt + 1, e)
                 self.sleep(1)
         try:
             if not self.ex.position()[0]:
                 return self.finish(reason)
         except ExchangeError as e:
-            log.error("pozitsiyani tekshirib bo'lmadi: %s", e)
+            log.error("failed to check position: %s", e)
         self.halted = True
-        log.critical("POZITSIYA YOPILMADI! Binance demo oynasida qo'lda yoping. Birjadagi orderlar qoldirildi.")
-        self._notify("🚨 KRITIK: Pozitsiya yopilmadi! Binance demo oynasida qo'lda yoping!")
+        log.critical("POSITION NOT CLOSED! Close manually on Binance Demo. Exchange orders left intact.")
+        self._notify("🚨 CRITICAL: Position failed to close! Close manually on Binance Demo!")
 
     def finish(self, reason):
         t = self.trade
         try:
             self.ex.cancel_all()
         except ExchangeError as e:
-            log.error("orderlarni bekor qilishda xato: %s", e)
+            log.error("failed to cancel orders: %s", e)
             self.halted = True
         fills = []
-        for _ in range(10):                             # userTrades kechikishi mumkin
+        for _ in range(10):                             # userTrades may be delayed
             try:
                 fills = [x for x in self.ex.fills(t.opened_ms - 2000) if x["id"] not in self.old_fills]
             except ExchangeError as e:
-                log.error("fill o'qilmadi: %s", e)
+                log.error("failed to read fills: %s", e)
             if sum(x["qty"] for x in fills if x["side"] == t.exit_side) >= t.qty - 1e-9:
                 break
             self.sleep(0.5)
@@ -416,20 +418,20 @@ class Bot:
                 w.writeheader()
             w.writerow(row)
         self.day_net += net
-        log.info("YOPILDI %s | gross $%.2f | komissiya $%.2f | NET $%.2f | kunlik $%.2f%s", reason, gross, fee,
-                 net, self.day_net, "" if complete else " | DIQQAT: hisob to'liq emas")
+        log.info("CLOSED %s | gross $%.2f | fee $%.2f | NET $%.2f | daily $%.2f%s", reason, gross, fee,
+                 net, self.day_net, "" if complete else " | WARNING: incomplete accounting")
         badge = "✅" if net >= 0 else "❌"
         self._notify(
-            f"{badge} YOPILDI [{reason}] {t.side}\n"
-            f"Narx: {t.entry:.1f} → {exit_px:.1f}\n"
+            f"{badge} CLOSED [{reason}] {t.side}\n"
+            f"Price: {t.entry:.1f} → {exit_px:.1f}\n"
             f"Gross: ${gross:+.2f} | Fee: ${fee:.2f}\n"
-            f"Sof PnL: ${net:+.2f}\n"
-            f"Kunlik PnL: ${self.day_net:+.2f}"
+            f"Net PnL: ${net:+.2f}\n"
+            f"Daily PnL: ${self.day_net:+.2f}"
         )
         self.trade = self.stop_id = self.tp_id = None
 
     def _smart_sleep(self, total_sec: float):
-        """Kutish vaqtida Telegram buyruqlarini darhol (0.5s ichida) ushlab qoladi."""
+        """Catches Telegram commands immediately (within 0.5s) during wait intervals."""
         if total_sec <= 0.5:
             self.sleep(total_sec)
             return
@@ -449,11 +451,11 @@ class Bot:
                 try:
                     self.step()
                 except ExchangeError as e:
-                    log.error("qadam xatosi: %s (davom etamiz)", e)
+                    log.error("step error: %s (continuing)", e)
                     if self.trade and self.trade.expired(self.ex.now_ms()):
                         self.close("TIME")
                 if self.halted and not self.trade:
-                    log.warning("bot pauzada (/resume yoki jarayonni to'xtatish kutilmoqda)")
+                    log.warning("bot paused (waiting for /resume or process stop)")
                 self._smart_sleep(self.cfg.poll_s)
         except KeyboardInterrupt:
             log.warning("Ctrl+C")
