@@ -39,7 +39,10 @@ class Filters:
 class BinanceDemo:
     def __init__(self, symbol, key=None, secret=None, recv_window=5000):
         self.symbol, self.key, self.secret, self.recv = symbol, key, secret, recv_window
-        self.opener = urllib.request.build_opener()
+        proxy = os.getenv("PROXY_URL")
+        self.opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+        ) if proxy else urllib.request.build_opener()
         self.offset = 0
         self.sync_time()
 
