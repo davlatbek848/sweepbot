@@ -1,0 +1,9 @@
+app = "sweepbot-davlatbek"
+primary_region = "fra"
+
+[build]
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
