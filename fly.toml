@@ -1,9 +1,11 @@
-app = "sweepbot-davlatbek"
-primary_region = "fra"
+# fly.toml app configuration file generated for sweepbot-4leqvw
+
+app = 'sweepbot-4leqvw'
+primary_region = 'fra'
 
 [build]
 
 [[vm]]
-  memory = "256mb"
-  cpu_kind = "shared"
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
